@@ -1,0 +1,444 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "serverfarms_CentralUSPlan_name": {
+            "defaultValue": "CentralUSPlan",
+            "type": "String"
+        },
+        "sites_appfunc11574_name": {
+            "defaultValue": "appfunc11574",
+            "type": "String"
+        },
+        "storageAccounts_str115742297488_name": {
+            "defaultValue": "str115742297488",
+            "type": "String"
+        }
+    },
+    "resources": [
+        {
+            "apiVersion": "2026-09-01",
+            "kind": "StorageV2",
+            "location": "centralus",
+            "name": "[parameters('storageAccounts_str115742297488_name')]",
+            "properties": {
+                "accessTier": "Hot",
+                "allowBlobPublicAccess": false,
+                "allowCrossTenantDelegationSas": false,
+                "allowCrossTenantReplication": false,
+                "encryption": {
+                    "keySource": "Microsoft.Storage",
+                    "services": {
+                        "blob": {
+                            "enabled": true,
+                            "keyType": "Account"
+                        },
+                        "file": {
+                            "enabled": true,
+                            "keyType": "Account"
+                        }
+                    }
+                },
+                "minimumTlsVersion": "TLS1_0",
+                "networkAcls": {
+                    "bypass": "None",
+                    "defaultAction": "Allow",
+                    "ipRules": [],
+                    "ipv6Rules": [],
+                    "virtualNetworkRules": []
+                },
+                "supportsHttpsTrafficOnly": true
+            },
+            "sku": {
+                "name": "Standard_LRS",
+                "tier": "Standard"
+            },
+            "type": "Microsoft.Storage/storageAccounts"
+        },
+        {
+            "apiVersion": "2025-03-01",
+            "kind": "functionapp",
+            "location": "Central US",
+            "name": "[parameters('serverfarms_CentralUSPlan_name')]",
+            "properties": {
+                "asyncScalingEnabled": false,
+                "elasticScaleEnabled": false,
+                "hyperV": false,
+                "isCustomMode": false,
+                "isSpot": false,
+                "isXenon": false,
+                "maximumElasticWorkerCount": 1,
+                "perSiteScaling": false,
+                "reserved": false,
+                "targetWorkerCount": 0,
+                "targetWorkerSizeId": 0,
+                "zoneRedundant": false
+            },
+            "sku": {
+                "capacity": 0,
+                "family": "Y",
+                "name": "Y1",
+                "size": "Y1",
+                "tier": "Dynamic"
+            },
+            "type": "Microsoft.Web/serverfarms"
+        },
+        {
+            "apiVersion": "2026-09-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccounts_str115742297488_name'))]"
+            ],
+            "name": "[concat(parameters('storageAccounts_str115742297488_name'), '/default')]",
+            "properties": {
+                "cors": {
+                    "corsRules": []
+                },
+                "deleteRetentionPolicy": {
+                    "allowPermanentDelete": false,
+                    "enabled": false
+                },
+                "staticWebsite": {
+                    "enabled": false
+                }
+            },
+            "sku": {
+                "name": "Standard_LRS",
+                "tier": "Standard"
+            },
+            "type": "Microsoft.Storage/storageAccounts/blobServices"
+        },
+        {
+            "apiVersion": "2026-09-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccounts_str115742297488_name'))]"
+            ],
+            "name": "[concat(parameters('storageAccounts_str115742297488_name'), '/default')]",
+            "properties": {
+                "cors": {
+                    "corsRules": []
+                },
+                "protocolSettings": {
+                    "smb": {}
+                },
+                "shareDeleteRetentionPolicy": {
+                    "days": 7,
+                    "enabled": true
+                }
+            },
+            "sku": {
+                "name": "Standard_LRS",
+                "tier": "Standard"
+            },
+            "type": "Microsoft.Storage/storageAccounts/fileServices"
+        },
+        {
+            "apiVersion": "2026-09-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccounts_str115742297488_name'))]"
+            ],
+            "name": "[concat(parameters('storageAccounts_str115742297488_name'), '/default')]",
+            "properties": {
+                "cors": {
+                    "corsRules": []
+                }
+            },
+            "type": "Microsoft.Storage/storageAccounts/queueServices"
+        },
+        {
+            "apiVersion": "2026-09-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccounts_str115742297488_name'))]"
+            ],
+            "name": "[concat(parameters('storageAccounts_str115742297488_name'), '/default')]",
+            "properties": {
+                "cors": {
+                    "corsRules": []
+                }
+            },
+            "type": "Microsoft.Storage/storageAccounts/tableServices"
+        },
+        {
+            "apiVersion": "2025-03-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Web/serverfarms', parameters('serverfarms_CentralUSPlan_name'))]"
+            ],
+            "kind": "functionapp",
+            "location": "Central US",
+            "name": "[parameters('sites_appfunc11574_name')]",
+            "properties": {
+                "clientAffinityEnabled": false,
+                "clientAffinityProxyEnabled": false,
+                "clientCertEnabled": false,
+                "clientCertMode": "Required",
+                "containerSize": 1536,
+                "customDomainVerificationId": "21163DFC9D400E4C31DD1B245A5BB735F04D7B01DFC68530D8934771C62BFD04",
+                "dailyMemoryTimeQuota": 0,
+                "dnsConfiguration": {},
+                "enabled": true,
+                "endToEndEncryptionEnabled": false,
+                "hostNameSslStates": [
+                    {
+                        "hostType": "Standard",
+                        "name": "[concat(parameters('sites_appfunc11574_name'), '.azurewebsites.net')]",
+                        "sslState": "Disabled"
+                    },
+                    {
+                        "hostType": "Repository",
+                        "name": "[concat(parameters('sites_appfunc11574_name'), '.scm.azurewebsites.net')]",
+                        "sslState": "Disabled"
+                    }
+                ],
+                "hostNamesDisabled": false,
+                "httpsOnly": false,
+                "hyperV": false,
+                "ipMode": "IPv4",
+                "isXenon": false,
+                "keyVaultReferenceIdentity": "SystemAssigned",
+                "outboundVnetRouting": {
+                    "allTraffic": false,
+                    "applicationTraffic": false,
+                    "backupRestoreTraffic": false,
+                    "contentShareTraffic": false,
+                    "imagePullTraffic": false
+                },
+                "publicNetworkAccess": "Enabled",
+                "redundancyMode": "None",
+                "reserved": false,
+                "scmSiteAlsoStopped": false,
+                "serverFarmId": "[resourceId('Microsoft.Web/serverfarms', parameters('serverfarms_CentralUSPlan_name'))]",
+                "siteConfig": {
+                    "acrUseManagedIdentityCreds": false,
+                    "alwaysOn": false,
+                    "functionAppScaleLimit": 200,
+                    "http20Enabled": false,
+                    "minimumElasticInstanceCount": 0,
+                    "numberOfWorkers": 1
+                },
+                "storageAccountRequired": false
+            },
+            "type": "Microsoft.Web/sites"
+        },
+        {
+            "apiVersion": "2025-03-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Web/sites', parameters('sites_appfunc11574_name'))]"
+            ],
+            "location": "Central US",
+            "name": "[concat(parameters('sites_appfunc11574_name'), '/ftp')]",
+            "properties": {
+                "allow": false
+            },
+            "type": "Microsoft.Web/sites/basicPublishingCredentialsPolicies"
+        },
+        {
+            "apiVersion": "2025-03-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Web/sites', parameters('sites_appfunc11574_name'))]"
+            ],
+            "location": "Central US",
+            "name": "[concat(parameters('sites_appfunc11574_name'), '/scm')]",
+            "properties": {
+                "allow": false
+            },
+            "type": "Microsoft.Web/sites/basicPublishingCredentialsPolicies"
+        },
+        {
+            "apiVersion": "2025-03-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Web/sites', parameters('sites_appfunc11574_name'))]"
+            ],
+            "location": "Central US",
+            "name": "[concat(parameters('sites_appfunc11574_name'), '/web')]",
+            "properties": {
+                "acrUseManagedIdentityCreds": false,
+                "alwaysOn": false,
+                "autoHealEnabled": false,
+                "azureStorageAccounts": {},
+                "defaultDocuments": [
+                    "Default.htm",
+                    "Default.html",
+                    "Default.asp",
+                    "index.htm",
+                    "index.html",
+                    "iisstart.htm",
+                    "default.aspx",
+                    "index.php"
+                ],
+                "detailedErrorLoggingEnabled": false,
+                "experiments": {
+                    "rampUpRules": []
+                },
+                "ftpsState": "FtpsOnly",
+                "functionAppScaleLimit": 200,
+                "functionsRuntimeScaleMonitoringEnabled": false,
+                "http20Enabled": false,
+                "http20ProxyFlag": 0,
+                "httpLoggingEnabled": false,
+                "ipSecurityRestrictions": [
+                    {
+                        "action": "Allow",
+                        "description": "Allow all access",
+                        "ipAddress": "Any",
+                        "name": "Allow all",
+                        "priority": 2147483647
+                    }
+                ],
+                "loadBalancing": "LeastRequests",
+                "localMySqlEnabled": false,
+                "logsDirectorySizeLimit": 35,
+                "managedPipelineMode": "Integrated",
+                "minTlsVersion": "1.2",
+                "minimumElasticInstanceCount": 0,
+                "netFrameworkVersion": "v10.0",
+                "numberOfWorkers": 1,
+                "powerShellVersion": "7.6",
+                "preWarmedInstanceCount": 0,
+                "publishingUsername": "REDACTED",
+                "remoteDebuggingEnabled": false,
+                "requestTracingEnabled": false,
+                "scmIpSecurityRestrictions": [
+                    {
+                        "action": "Allow",
+                        "description": "Allow all access",
+                        "ipAddress": "Any",
+                        "name": "Allow all",
+                        "priority": 2147483647
+                    }
+                ],
+                "scmIpSecurityRestrictionsUseMain": false,
+                "scmMinTlsVersion": "1.2",
+                "scmType": "None",
+                "use32BitWorkerProcess": false,
+                "virtualApplications": [
+                    {
+                        "physicalPath": "site\\wwwroot",
+                        "preloadEnabled": false,
+                        "virtualPath": "/"
+                    }
+                ],
+                "vnetPrivatePortsCount": 0,
+                "vnetRouteAllEnabled": false,
+                "webSocketsEnabled": false
+            },
+            "type": "Microsoft.Web/sites/config"
+        },
+        {
+            "apiVersion": "2025-03-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Web/sites', parameters('sites_appfunc11574_name'))]"
+            ],
+            "location": "Central US",
+            "name": "[concat(parameters('sites_appfunc11574_name'), '/3a301cae39f34e6b9ce0c89f8dd47c74')]",
+            "properties": {
+                "active": true,
+                "author": "N/A",
+                "author_email": "N/A",
+                "deployer": "ZipDeploy",
+                "end_time": "2026-12-30T16:17:54.1619192Z",
+                "message": "Created via a push deployment",
+                "start_time": "2026-12-30T16:17:52.4468719Z",
+                "status": 4
+            },
+            "type": "Microsoft.Web/sites/deployments"
+        },
+        {
+            "apiVersion": "2025-03-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Web/sites', parameters('sites_appfunc11574_name'))]"
+            ],
+            "location": "Central US",
+            "name": "[concat(parameters('sites_appfunc11574_name'), '/HttpExample')]",
+            "properties": {
+                "config": {
+                    "bindings": [
+                        {
+                            "authLevel": "anonymous",
+                            "direction": "in",
+                            "methods": [
+                                "get",
+                                "post"
+                            ],
+                            "name": "Request",
+                            "type": "httpTrigger"
+                        },
+                        {
+                            "direction": "out",
+                            "name": "Response",
+                            "type": "http"
+                        }
+                    ]
+                },
+                "config_href": "https://appfunc11574.azurewebsites.net/admin/vfs/site/wwwroot/HttpExample/function.json",
+                "href": "https://appfunc11574.azurewebsites.net/admin/functions/HttpExample",
+                "invoke_url_template": "https://appfunc11574.azurewebsites.net/api/httpexample",
+                "isDisabled": false,
+                "language": "powershell",
+                "script_href": "https://appfunc11574.azurewebsites.net/admin/vfs/site/wwwroot/HttpExample/run.ps1",
+                "script_root_path_href": "https://appfunc11574.azurewebsites.net/admin/vfs/site/wwwroot/HttpExample/"
+            },
+            "type": "Microsoft.Web/sites/functions"
+        },
+        {
+            "apiVersion": "2025-03-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Web/sites', parameters('sites_appfunc11574_name'))]"
+            ],
+            "location": "Central US",
+            "name": "[concat(parameters('sites_appfunc11574_name'), '/', parameters('sites_appfunc11574_name'), '.azurewebsites.net')]",
+            "properties": {
+                "hostNameType": "Verified",
+                "siteName": "appfunc11574"
+            },
+            "type": "Microsoft.Web/sites/hostNameBindings"
+        },
+        {
+            "apiVersion": "2026-09-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices', parameters('storageAccounts_str115742297488_name'), 'default')]",
+                "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccounts_str115742297488_name'))]"
+            ],
+            "name": "[concat(parameters('storageAccounts_str115742297488_name'), '/default/azure-webjobs-hosts')]",
+            "properties": {
+                "defaultEncryptionScope": "$account-encryption-key",
+                "denyEncryptionScopeOverride": false,
+                "immutableStorageWithVersioning": {
+                    "enabled": false
+                },
+                "publicAccess": "None"
+            },
+            "type": "Microsoft.Storage/storageAccounts/blobServices/containers"
+        },
+        {
+            "apiVersion": "2026-09-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/blobServices', parameters('storageAccounts_str115742297488_name'), 'default')]",
+                "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccounts_str115742297488_name'))]"
+            ],
+            "name": "[concat(parameters('storageAccounts_str115742297488_name'), '/default/azure-webjobs-secrets')]",
+            "properties": {
+                "defaultEncryptionScope": "$account-encryption-key",
+                "denyEncryptionScopeOverride": false,
+                "immutableStorageWithVersioning": {
+                    "enabled": false
+                },
+                "publicAccess": "None"
+            },
+            "type": "Microsoft.Storage/storageAccounts/blobServices/containers"
+        },
+        {
+            "apiVersion": "2026-09-01",
+            "dependsOn": [
+                "[resourceId('Microsoft.Storage/storageAccounts/fileServices', parameters('storageAccounts_str115742297488_name'), 'default')]",
+                "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccounts_str115742297488_name'))]"
+            ],
+            "name": "[concat(parameters('storageAccounts_str115742297488_name'), '/default/appfunc115744da71568020b')]",
+            "properties": {
+                "accessTier": "TransactionOptimized",
+                "enabledProtocols": "SMB",
+                "shareQuota": 102400
+            },
+            "type": "Microsoft.Storage/storageAccounts/fileServices/shares"
+        }
+    ],
+    "variables": {}
+}
