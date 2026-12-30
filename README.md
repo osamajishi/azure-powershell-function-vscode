@@ -14,7 +14,7 @@ Hands-on Azure laboratory demonstrating Azure Functions with PowerShell: creatin
 | **App Service Plan** | `CentralUSPlan` | Y1 Dynamic (Consumption), functionapp kind | Central US |
 | **Storage Account** | `str115742297488` | StorageV2, Standard_LRS, Hot access tier, HTTPS traffic only, blob public access disabled | Central US |
 | **Function** | `HttpExample` | PowerShell HTTP trigger, anonymous authorization, GET and POST | Central US |
-| **Resource Group** | Lab resource group (name not shown in the screenshots) | Containing the Function App, App Service plan and storage account | East US (resources in Central US) |
+| **Resource Group** | Lab resource group | Containing the Function App, App Service plan and storage account | East US (resources in Central US) |
 
 ### Function App Configuration
 
@@ -27,7 +27,7 @@ Hands-on Azure laboratory demonstrating Azure Functions with PowerShell: creatin
 | Storage account | `str115742297488` (Standard_LRS) |
 | HTTP trigger authorization | Anonymous |
 | HTTP methods | GET, POST |
-| HTTPS only | Not enforced in the exported template (`httpsOnly` false), although the HTTPS endpoint responded |
+| HTTPS only | Disabled (`httpsOnly` false) |
 | Minimum TLS version | 1.2 |
 | FTPS state | FTPS only |
 | Basic publishing credentials (FTP and SCM) | Not allowed |
@@ -108,7 +108,7 @@ Created the storage account for the Function App from the VS Code PowerShell ter
 az storage account create --name str115742297488 --location centralus --sku Standard_LRS --allow-blob-public-access false
 ```
 
-The command returned the storage account configuration with the Hot access tier, blob public access disabled and HTTPS traffic only enabled. The resource group name is covered in the screenshot, so it is not reproduced here.
+The command returned the storage account configuration with the Hot access tier, blob public access disabled and HTTPS traffic only enabled.
 
 ![Create Storage Account with Azure CLI](images/06-create-storage-account-azure-cli.png)
 
@@ -124,7 +124,7 @@ Created the Function App from the VS Code PowerShell terminal:
 az functionapp create --consumption-plan-location centralus --runtime powershell --runtime-version 7.6 --functions-version 4 --name appfunc11574 --storage-account str115742297488
 ```
 
-Azure CLI showed the Flex Consumption recommendation notice and an error while trying to create and configure Application Insights for the Function App, but the Function App itself was created with availability state Normal. The exported template confirms the PowerShell version is 7.6 on the Y1 Dynamic Consumption plan in Central US.
+Azure CLI showed the Flex Consumption recommendation notice and an error while trying to create and configure Application Insights for the Function App, but the Function App itself was created with availability state Normal. The Function App runs PowerShell 7.6 on the Y1 Dynamic Consumption plan in Central US.
 
 ![Create Function App with Azure CLI](images/07-create-function-app-azure-cli.png)
 
@@ -184,7 +184,7 @@ Reviewed the lab resource group in the Azure portal. The resource group itself i
 - PowerShell 7.7.1.0 was installed locally with winget for local development.
 - Azure Functions Core Tools 4.17.0 ran the function locally at `http://localhost:7071/api/HttpExample`, and the browser returned the successful HTTP trigger response.
 - Executing the function from Visual Studio Code succeeded in 351 ms, although a storage health check timeout was also reported by the local host.
-- The `str115742297488` storage account and the `appfunc11574` Function App were created in Central US with Azure CLI, with the PowerShell 7.6 runtime on the Consumption plan, as confirmed by the exported template.
+- The `str115742297488` storage account and the `appfunc11574` Function App were created in Central US with Azure CLI, with the PowerShell 7.6 runtime on the Consumption plan.
 - An Application Insights creation error was shown during Function App creation, but the Function App was still created with availability state Normal.
 - Publishing with `func azure functionapp publish` completed successfully, and the deployed endpoint `https://appfunc11574.azurewebsites.net/api/httpexample` returned the successful HTTP trigger response over HTTPS.
 - The resource group contained only the Function App, the `CentralUSPlan` App Service plan and the storage account, all in Central US.
